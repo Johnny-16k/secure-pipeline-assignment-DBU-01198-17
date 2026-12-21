@@ -1,14 +1,12 @@
-const { exec } = require("child_process");
 const _ = require("lodash");
 
-// Intentionally insecure: user input concatenated into a shell command
-function listFiles(userInput) {
-  exec("ls " + userInput, (err, stdout) => console.log(stdout));
+// Safe: no shell commands, no eval
+function add(a, b) {
+  return Number(a) + Number(b);
 }
 
-// Intentionally insecure: eval on dynamic input
-function calculate(expression) {
-  return eval(expression);
+function uniqueSorted(items) {
+  return _.sortBy(_.uniq(items));
 }
 
-module.exports = { listFiles, calculate, _ };
+module.exports = { add, uniqueSorted };
