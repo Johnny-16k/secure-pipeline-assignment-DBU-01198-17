@@ -60,3 +60,44 @@ jobs:
           framework: terraform
           # Graph check about attaching the SG to a resource: not relevant to this demo
           skip_check: CKV2_AWS_5
+
+  hard-gate:
+    name: Hard Gate (CRITICAL)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Trivy hard gate - fail on CRITICAL
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  soft-gate:
+    name: Soft Gate (MEDIUM/LOW)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Trivy soft gate - report only, never fails
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: MEDIUM,LOW
+          ignore-unfixed: true
+          exit-code: "0"
+          format: json
+          output: trivy-soft-report.json
+
+      - name: Upload soft gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-soft-gate-report
+          path: trivy-soft-report.json

@@ -1,0 +1,32 @@
+# Security Gate Policy: risk-based vulnerability thresholds
+version: "1.0"
+
+gates:
+  # HARD GATE: blocks the merge
+  hard:
+    severity:
+      - CRITICAL
+    action: fail
+    exit-code: 1
+    description: "Critical vulnerabilities must be fixed before merge"
+
+  # SOFT GATE: warn only, report is uploaded but the build never fails
+  soft:
+    severity:
+      - MEDIUM
+      - LOW
+    action: warn
+    exit-code: 0
+    description: "Medium and low findings are reported for triage, not blocking"
+
+# Only fixable vulnerabilities count toward the gates
+ignore-unfixed: true
+
+# Time-boxed exception for one specific CVE
+exceptions:
+  - id: CVE-2020-28500
+    package: lodash
+    reason: "ReDoS risk accepted temporarily; not reachable in this app"
+    approved-by: "Yohans Shimels"
+    created: "2026-12-21"
+    expires: "2027-01-20"   # 30 days from creation
